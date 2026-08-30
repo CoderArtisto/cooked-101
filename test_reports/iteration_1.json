@@ -1,0 +1,42 @@
+{
+  "summary": "First test run for MemeVote. Backend: 23/23 pytest tests passed (100%) covering join, memes list & segregation, tag filter, create-meme validation + profanity + mood + tag cap, reactions toggle, invalid reaction, 3-report auto-hide, comments + profanity, pulse (mood sum=100, hyphenated tag `physics-sir` preserved, ticker stats), leaderboard sorting, profile fields/badges, upload (413 for >5MB, 400 for wrong content-type, small PNG round-trip through /api/files/). Frontend: onboarding, DEMO01 seeded feed, 6-reaction rail toggle (W count 0->1 with pink highlight, then back), horizontal filter chip row and tag filtering, report sheet with 4 reasons, anonymous comments (added `hilarious lol` and it persisted), Pulse (mood-meter-card 60/20/20 donut+legend+bars, trending pills, tap trending navigates to filtered feed, ticker stats), Leaderboard (10 sorted rows), Profile (username, school, 3 stats, badges, rules link), Rules screen shows 4 rules, tab navigation between feed/post/pulse/profile all work. Post screen renders dropzone/caption/tags/suggested tags, and submitting without media shows a `Pick an image or video first` toast. Deprecated Expo/RN-web warnings detected: `shadow*` style props, `props.pointerEvents`, invalid DOM property `transform-origin`. Primary CTA on Post screen partially overlaps the floating tab bar.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Post screen submit button", "issue": "The primary CTA `post-meme-button` (\"Post it \ud83d\udd25\") sits at y=710-764 on a 844-tall viewport and is visibly overlapped by the floating bottom tab bar (~last 80px). The bottom half of the button and the suggested-tag chips row (`#monday`, `#homework`) are hidden behind the tab bar. Reference: /app/frontend/app/(tabs)/post.tsx:238", "testID": "post-meme-button", "priority": "HIGH"},
+      {"component": "MemeCard image fallback", "issue": "When a meme has a broken/unreachable media_url, the card renders a fully black area with no placeholder or error state. Reference: /app/frontend/src/components/MemeCard.tsx", "testID": "meme-card-*", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Post", "issues": ["Primary CTA and last suggested-tag row are occluded by the floating tab bar on 390x844 viewport. Add bottom safe-area / paddingBottom equal to tab bar height (~90px) on the scroll content, or move Post it button above the tab bar."]}
+    ],
+    "react_native_issues": [
+      {"component": "Deprecated shadow* style props", "issue": "Console shows `\"shadow*\" style props are deprecated. Use \"boxShadow\".` Migrate shadowColor/shadowOffset/shadowOpacity/shadowRadius to `boxShadow` for React Native Web / RN 0.76+. Reference: styles across /app/frontend/src/components/MemeCard.tsx and /app/frontend/app/(tabs)/*"},
+      {"component": "Deprecated props.pointerEvents", "issue": "Console shows `props.pointerEvents is deprecated. Use style.pointerEvents`. Search RN components using the `pointerEvents` prop and move it into `style`. Reference: /app/frontend/*"},
+      {"component": "Invalid DOM property transform-origin", "issue": "React warning `Invalid DOM property transform-origin. Did you mean transformOrigin?` fired on Pulse screen (mood-meter donut). Use camelCase `transformOrigin` in style. Reference: /app/frontend/app/(tabs)/pulse.tsx (donut/mood meter component)"}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/backend_test.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Fix Post screen so `post-meme-button` and suggested tag pills are not hidden behind the floating tab bar (add paddingBottom to the scroll container equal to tab bar height, or use SafeAreaView + measured tab-bar inset).",
+    "Add a graceful fallback (placeholder + error state) in MemeCard when the meme image fails to load (`onError` handler).",
+    "Migrate deprecated `shadow*` style props to `boxShadow` across styles.",
+    "Move `pointerEvents` from prop to `style.pointerEvents`.",
+    "Fix `transform-origin` \u2192 `transformOrigin` in the mood-meter donut style.",
+    "(Spec drift, optional) Review request references `submit-post-button` and `chip-<tag>`; actual testIDs are `post-meme-button` and `feed-chip-<tag>`. Either align docs or rename testIDs."
+  ],
+  "critical_code_review_comments": [
+    "server.py find_banned uses `word in low.replace(' ', '') and len(word) > 6` \u2013 fine but can false-positive on innocent substrings once len>6 (e.g., substrings inside longer words). Consider word-boundary regex only.",
+    "server.py `create_meme` accepts arbitrary `media_url` string \u2013 any client-supplied URL is stored. Consider validating that it starts with `/api/files/` or a known allow-list to prevent embedding of arbitrary external URLs.",
+    "pulse.percent normalization adds `100 - sum(percent)` to the top mood which can make the largest bucket look artificially larger by up to 2 pp; acceptable but worth noting in copy.",
+    "@app.on_event(\"startup\"/\"shutdown\") are deprecated in FastAPI; migrate to lifespan handlers.",
+    "server.py is ~600 lines but still cohesive; consider splitting into routers/services if it grows past 700."
+  ],
+  "updated_files": ["/app/backend/tests/backend_test.py", "/app/test_reports/iteration_1.json", "/app/test_reports/pytest/pytest_results.xml"],
+  "success_rate": {"backend": "100%", "frontend": "~90% (all flows exercised; Post CTA occluded by tab bar is the notable UX bug)"},
+  "seed_data_creation": "Backend tests created 3 throwaway memes under school_code DEMO01 (media_url=https://example.com/x.png, captions: `wholesome love friends`, `physics sir roast exams cooked`, plus one HyperNoodle test-meme reacted to during frontend testing) and one hidden meme under school REPT99 for the 3-reports test. These show up in the DEMO01 feed with a black image (broken URL). Also `tester01` user is joined to DEMO01. Consider a cleanup route or manual db.memes.delete_many({'media_url': 'https://example.com/x.png'}).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Backend suite is at /app/backend/tests/backend_test.py, runs green in ~2.2s (needs EXPO_PUBLIC_BACKEND_URL set). Frontend testIDs to know: `feed-chip-<tag>` (not `chip-<tag>`), `post-meme-button` (not `submit-post-button`), `trending-<tag>`, `leaderboard-row-<n>`, `reaction-w-button`/`reaction-lmao-button` etc. Feed is a full-height pager; the freshly-inserted meme via /api/memes appears at the top and has a broken image. To reach seed memes on web, scroll the `feed-list` element by one viewport height per meme. After fixes, re-run only the Post screen + tab-bar overlap check and the RN deprecation warnings (should be gone in console).",
+  "rca_of_issue": "Post CTA hidden: /app/frontend/app/(tabs)/post.tsx wraps the form in a ScrollView but does not add enough `contentContainerStyle.paddingBottom` to compensate for the floating tab bar height (~90px). The button `post-meme-button` sits at absolute y=710 on a 844 viewport, and the tab bar overlays the last ~80px starting around y=764. This causes the button's lower half and the last row of suggested tag chips to be obscured. Fix: set `contentContainerStyle={{ paddingBottom: 120 }}` on the ScrollView (or use `useBottomTabBarHeight()` from @react-navigation/bottom-tabs)."
+}

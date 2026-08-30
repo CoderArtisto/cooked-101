@@ -1,0 +1,189 @@
+{
+  "app_name": "MemeVote",
+  "personality": "4 Tactile / Playful LIGHT",
+  "personality_one_liner": "A playful, high-energy, Gen-Z school social app combining Gumroad's clean neo-brutalist geometry with TikTok's immersive media feeds and colorful sticker-like elements.",
+  "color": {
+    "surface": "#FFFFFF",
+    "onSurface": "#171717",
+    "surfaceSecondary": "#FFFDF8",
+    "onSurfaceSecondary": "#171717",
+    "surfaceTertiary": "#F5F2EC",
+    "onSurfaceTertiary": "#171717",
+    "surfaceInverse": "#171717",
+    "onSurfaceInverse": "#FFFFFF",
+    "brand": "#FF5CCF",
+    "brandPrimary": "#FF5CCF",
+    "onBrandPrimary": "#FFFFFF",
+    "brandSecondary": "#FFE45E",
+    "onBrandSecondary": "#171717",
+    "brandTertiary": "#55D6BE",
+    "onBrandTertiary": "#171717",
+    "brandQuaternary": "#A78BFA",
+    "onBrandQuaternary": "#FFFFFF",
+    "success": "#55D6BE",
+    "onSuccess": "#171717",
+    "warning": "#FFE45E",
+    "onWarning": "#171717",
+    "error": "#FF4D4D",
+    "onError": "#FFFFFF",
+    "info": "#A78BFA",
+    "onInfo": "#FFFFFF",
+    "border": "#E8E5E0",
+    "borderStrong": "#171717",
+    "divider": "#E8E5E0"
+  },
+  "typography": {
+    "displayFontFamily": "Plus Jakarta Sans",
+    "textFontFamily": "Plus Jakarta Sans",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24,
+      "3xl": 32
+    }
+  },
+  "spacing": {
+    "rule": "Generous breathing room. 40-48px vertical rhythm between sections. Subtle internal padding for cards.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "pill": 999
+  },
+  "shadow_tier": "1",
+  "navigation": "bottom_tabs",
+  "icon_set": "Phosphor",
+  "glassmorphism": {
+    "enabled": "true",
+    "do's": [
+      "Use glassmorphism strictly for the floating bottom tab bar over the full-screen Feed",
+      "Use subtle glassmorphism for reaction overlays on top of images in the Feed"
+    ],
+    "dont's": [
+      "Do not use glassmorphism on the Meme Pulse dashboard or Profile; keep those flat and tactile"
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-blur",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid transparent or translucent dark"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler",
+    "haptics": "expo-haptics",
+    "video": "expo-video"
+  },
+  "screens": [
+    {
+      "name": "Onboarding",
+      "purpose": "Collects Username and School Code playfully to let users jump right in.",
+      "states": {
+        "loading": "Centered pink spinning loader.",
+        "empty": "N/A",
+        "error": "Inline red text below the invalid input."
+      },
+      "layout": "Full screen layout with abstract gradient/colorful background. Big bold typography (Plus Jakarta Sans 700-800). Two inputs with 16px radius, bold border on focus. Large sticky 'Jump In' button (12px radius) at the bottom."
+    },
+    {
+      "name": "Feed",
+      "purpose": "Immersive, TikTok-style full-bleed vertical scrolling meme feed.",
+      "states": {
+        "loading": "Skeleton video/image placeholders.",
+        "empty": "Playful illustration 'No memes yet. Drop one!' with CTA.",
+        "error": "Text 'Chaos interrupted. Tap to retry.'"
+      },
+      "layout": "Full-screen vertical flatlist with pagingEnabled. A bottom-to-top dark gradient scrim sits at the bottom 40% of the screen. Action rail (Reactions: W, L, LMAO, SUS) on the bottom right. User info and caption on the bottom left. The bottom tab bar floats in a frosted glass container above this content."
+    },
+    {
+      "name": "Post",
+      "purpose": "Drop a meme with an image/video and optional tags.",
+      "states": {
+        "loading": "Uploading progress bar.",
+        "empty": "N/A",
+        "error": "Toast 'File too large. Max 5MB.'"
+      },
+      "layout": "Modal bottom sheet or full screen card. Large square drop-zone for media. Input for tags (rendered as mint/yellow pills) and short caption. Sticky primary pink CTA at the bottom."
+    },
+    {
+      "name": "Meme Pulse",
+      "purpose": "A playful Bloomberg terminal for school culture showing current mood and trending tags.",
+      "states": {
+        "loading": "Shimmering cards.",
+        "empty": "Illustration showing a quiet school yard.",
+        "error": "Error loading pulse. Retry button."
+      },
+      "layout": "Scrollable dashboard with off-white (#FFFDF8) background. Cards use 16px radius and pure white (#FFFFFF) background with subtle shadow/border. 'Mood Meter' section features colorful thick donut charts or progress bars (Pink, Mint, Yellow). 'Trending Topics' section features a masonry or flex-wrap cluster of pills sized proportionally to their frequency. High contrast typography."
+    },
+    {
+      "name": "Profile",
+      "purpose": "Displays user persona, stats, playful badges, and uploaded memes.",
+      "states": {
+        "loading": "Skeleton UI.",
+        "empty": "N/A",
+        "error": "Failed to load profile."
+      },
+      "layout": "Header with abstract playful background image and avatar. Stat cards (total reactions, top tag). 'Badges' section displayed as rotated stickers/pills. 2-column grid for user's posted memes below."
+    },
+    {
+      "name": "Leaderboard",
+      "purpose": "Weekly top memes ranked by engagement.",
+      "states": {
+        "loading": "Skeleton rows.",
+        "empty": "Illustration 'No top memes this week.'",
+        "error": "Tap to retry."
+      },
+      "layout": "List view. Top 3 rows have special gold/silver/bronze tinting or larger avatars. Ranks 4+ use standard list rows with thumbnail on left, title in middle, and score on right."
+    }
+  ],
+  "haptics": {
+    "reaction_tap": "impactLight",
+    "post_success": "notificationSuccess",
+    "tab_change": "selection",
+    "pull_to_refresh": "impactMedium"
+  },
+  "images": {
+    "onboarding_bg": {
+      "url": "https://images.unsplash.com/photo-1614851099511-773084f6911d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjh8MHwxfHNlYXJjaHwxfHxjb2xvcmZ1bCUyMGFic3RyYWN0JTIwcGxheWZ1bCUyMGdyYWRpZW50JTIwYmFja2dyb3VuZHxlbnwwfHx8fDE3ODI5MzYxNTV8MA&ixlib=rb-4.1.0&q=85",
+      "dark": "https://images.unsplash.com/photo-1614851099511-773084f6911d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjh8MHwxfHNlYXJjaHwxfHxjb2xvcmZ1bCUyMGFic3RyYWN0JTIwcGxheWZ1bCUyMGdyYWRpZW50JTIwYmFja2dyb3VuZHxlbnwwfHx8fDE3ODI5MzYxNTV8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Colorful abstract playful gradient background"
+    },
+    "empty_state_sad": {
+      "url": "https://images.pexels.com/photos/34723540/pexels-photo-34723540.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "dark": "https://images.pexels.com/photos/34723540/pexels-photo-34723540.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "alt": "Playful sad figurine empty state illustration"
+    },
+    "feed_placeholder_1": {
+      "url": "https://images.pexels.com/photos/14211095/pexels-photo-14211095.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "alt": "Vietnamese students laughing outside"
+    },
+    "feed_placeholder_2": {
+      "url": "https://images.pexels.com/photos/7972540/pexels-photo-7972540.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "alt": "Students laughing"
+    }
+  },
+  "instructions_to_main_agent": [
+    "FORCE LIGHT MODE ONLY: The user explicitly requested 'Do not use dark mode as the primary UI'. Lock the app to light mode.",
+    "Follow the Gumroad + modern social vibe: Use off-white (#FFFDF8) for screen backgrounds and pure white (#FFFFFF) for cards. Avoid heavy shadows; rely on 1px subtle borders (#E8E5E0) or very light drop shadows (Tier 1).",
+    "Font weight matters: Plus Jakarta Sans must be mapped carefully. Headings: 700-800. UI/Buttons: 500-600. Body: 400. Do not use extra bold for body text.",
+    "Implement the Feed as a TikTok-style full-screen vertical pager (e.g. FlatList with pagingEnabled). It must cover the entire screen. Include a vertical gradient scrim (transparent to black) at the bottom to ensure the white text (captions, username) and reaction buttons remain readable against any meme image.",
+    "The Bottom Tab Bar must coexist with the full-screen Feed. Implement a floating, glassmorphic (expo-blur) tab bar that sits *above* the feed content. On other screens (Pulse, Profile), it can fall back to solid white if preferred, but floating glass is ideal for the TikTok feel.",
+    "Meme Pulse is the flagship feature. Design it like a playful Bloomberg terminal. Use colorful thick donut charts or progress bars for the Mood Meter (using the Pink, Mint, Yellow accents). Use a flex-wrap cluster of uniquely sized pills for Trending Topics (scale based on frequency).",
+    "Reaction interactions are critical: Tapping a reaction (W, L, LMAO, SUS, BRO, NO WAY) should trigger a small bounce/scale animation (Reanimated) and emit particles/confetti.",
+    "Cards must use 16px radius, buttons 12px radius, and tags/reactions use full pill (999px) radius as specified by the user.",
+    "Ensure the design remains 'Tactile / Playful'. Use stickers, colorful badges (Mint/Yellow/Pink backgrounds with black text), and slight rotations (e.g. transform: [{rotate: '-2deg'}]) for playful UI elements like profile badges."
+  ]
+}
